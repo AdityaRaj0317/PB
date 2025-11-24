@@ -52,22 +52,40 @@
 
 // export default DashboardLayout;
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Sidebar from "../../components/Sidebar";
 
 const DashboardLayout = ({ children, role }) => {
-  return (
-    <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-white">
-      {/* Sidebar with role-based links */}
-      <div className="w-64 flex-shrink-0 h-screen overflow-y-auto bg-white dark:bg-gray-800 shadow-md">
-        <Sidebar role={role} />
-      </div>
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
-      {/* Main content area */}
-      <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900">
-        <div className="w-full h-full">
-          {children}
-        </div>
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsSidebarOpen(true);
+      } else {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    handleResize();
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const toggleSidebar = () => {
+    if (window.innerWidth < 768) {
+      setIsSidebarOpen(!isSidebarOpen);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-white">
+      {/* Sidebar with role-based links - fixed positioning */}
+      <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} role={role} />
+
+      {/* Main content area - offset by sidebar width (256px = w-64) */}
+      <main className="md:ml-64 overflow-y-auto bg-gray-50 dark:bg-gray-900 min-h-screen">
+        {children}
       </main>
     </div>
   );
